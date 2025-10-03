@@ -9,6 +9,12 @@ struct MapView: View {
     var body: some View {
         Map(position: $cameraPosition) {
             UserAnnotation()
+
+            ForEach(Cafe.mockData) { cafe in
+                Marker(cafe.name, systemImage: "cup.and.saucer.fill", coordinate: cafe.coordinate)
+                    .tint(.brown)
+                    .tag(cafe)
+            }
         }
         .mapControls {
             MapUserLocationButton()
