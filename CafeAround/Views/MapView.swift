@@ -37,6 +37,10 @@ struct MapView: View {
             MapCompass()
             MapScaleView()
         }
+        .sheet(item: $selectedCafe) { cafe in
+            CafeDetailView(cafe: cafe, userLocation: locationManager.userLocation, route: route)
+                .presentationDetents([.height(300)])
+        }
         .onChange(of: selectedCafe) { oldValue, newValue in
             if let cafe = newValue, let userLocation = locationManager.userLocation {
                 fetchRoute(from: userLocation, to: cafe.coordinate)
