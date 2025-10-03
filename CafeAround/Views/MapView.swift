@@ -5,9 +5,11 @@ struct MapView: View {
     @ObservedObject var locationManager: LocationManager
 
     @State private var cameraPosition: MapCameraPosition = .automatic
+    @State private var selectedCafe: Cafe?
+    @State private var route: MKRoute?
 
     var body: some View {
-        Map(position: $cameraPosition) {
+        Map(position: $cameraPosition, selection: $selectedCafe) {
             UserAnnotation()
 
             ForEach(Cafe.mockData) { cafe in
@@ -24,11 +26,40 @@ struct MapView: View {
                 }
                 .tag(cafe)
             }
+
+            if let route {
+                MapPolyline(route)
+                    .stroke(.blue, lineWidth: 5)
+            }
         }
         .mapControls {
             MapUserLocationButton()
             MapCompass()
             MapScaleView()
+        }
+        .onChange(of: selectedCafe) { oldValue, newValue in
+            if let cafe = newValue, let userLocation = locationManager.userLocation {
+                fetchRoute(from: userLocation, to: cafe.coordinate)
+            } else {
+                route = nil
+            }
+        }
+    }
+
+    private func fetchRoute(from start: CLLocationCoordinate2D, to end: CLLocationCoordinate2D) {
+        let request = MKDirections.Request()
+        request.source = MKMapItem(placemark: MKPlacemark(coordinate: start))
+        request.destination = MKMapItem(placemark: MKPlacemark(coordinate: end))
+        request.transportType = .walking
+
+        let directions = MKDirections(request: request)
+        directions.calculate { response, error in
+            if let error {
+                print("Rota hesaplama hatası: \(error.localizedDescription)")
+                return
+            }
+            guard let route = response?.routes.first else { return }
+            self.route = route
         }
     }
 }
