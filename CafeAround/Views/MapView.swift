@@ -11,9 +11,18 @@ struct MapView: View {
             UserAnnotation()
 
             ForEach(Cafe.mockData) { cafe in
-                Marker(cafe.name, systemImage: "cup.and.saucer.fill", coordinate: cafe.coordinate)
-                    .tint(.brown)
-                    .tag(cafe)
+                Annotation(cafe.name, coordinate: cafe.coordinate) {
+                    VStack {
+                        Image(systemName: "cup.and.saucer.fill")
+                            .foregroundColor(.brown)
+                            .font(.title2)
+                            .padding(8)
+                            .background(Color.white)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.brown, lineWidth: 2))
+                    }
+                }
+                .tag(cafe)
             }
         }
         .mapControls {
